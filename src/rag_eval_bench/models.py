@@ -22,3 +22,14 @@ class EvalCase:
     def __post_init__(self) -> None:
         if not self.case_id.strip():
             raise EvalError("case_id cannot be empty")
+
+
+@dataclass(frozen=True)
+class EvalPrediction:
+    """Observed retrieval and generation output for an EvalCase."""
+
+    case_id: str
+    retrieved_doc_ids: tuple[str, ...]
+    retrieved_contexts: tuple[str, ...]
+    generated_answer: str
+    latency_ms: float = 0.0
