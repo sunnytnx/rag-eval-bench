@@ -34,3 +34,26 @@ def precision_at_k(retrieved: Sequence[str], relevant: Sequence[str], k: int) ->
         return 0.0
     rel_set = set(relevant)
     return sum(1 for doc_id in top if doc_id in rel_set) / len(top)
+
+
+def mrr(retrieved: Sequence[str], relevant: Sequence[str]) -> float:
+    rel_set = set(relevant)
+    for rank, doc_id in enumerate(retrieved, start=1):
+        if doc_id in rel_set:
+            return 1.0 / rank
+    return 0.0
+
+
+def ndcg_at_k(retrieved: Sequence[str], relevant: Sequence[str], k: int) -> float:
+    if k <= 0:
+        raise EvalError("k must be positive")
+    rel_set = set(relevant)
+    if not rel_set:
+        return 0.0
+    dcg = 0.0
+    for rank, doc_id in enumerate(retrieved[:k], start=1):
+        if doc_id in rel_set:
+            dcg += 1.0 / math.log2(rank + 1)
+    ideal_hits = min(len(rel_set), k)
+    idcg = sum(1.0 / math.log2(r + 1) for r in range(1, ideal_hits + 1))
+    return (dcg / idcg) if idcg > 0 else 0.0
