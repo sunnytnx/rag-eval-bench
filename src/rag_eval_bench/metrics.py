@@ -57,3 +57,33 @@ def ndcg_at_k(retrieved: Sequence[str], relevant: Sequence[str], k: int) -> floa
     ideal_hits = min(len(rel_set), k)
     idcg = sum(1.0 / math.log2(r + 1) for r in range(1, ideal_hits + 1))
     return (dcg / idcg) if idcg > 0 else 0.0
+
+
+def exact_match(prediction: str, reference: str) -> float:
+    return 1.0 if " ".join(_normalize_tokens(prediction)) == " ".join(_normalize_tokens(reference)) else 0.0
+
+
+def token_f1(prediction: str, reference: str) -> float:
+    pred_toks = _normalize_tokens(prediction)
+    ref_toks = _normalize_tokens(reference)
+    if not pred_toks and not ref_toks:
+        return 1.0
+    if not pred_toks or not ref_toks:
+        return 0.0
+    common = Counter(pred_toks) & Counter(ref_toks)
+    overlap = sum(common.values())
+    if overlap == 0:
+        return 0.0
+    prec = overlap / len(pred_toks)
+    rec = overlap / len(ref_toks)
+    return (2 * prec * rec) / (prec + rec)
+
+
+def context_grounding(answer: str, contexts: Sequence[str]) -> float:
+    ans_toks = set(_normalize_tokens(answer))
+    if not ans_toks:
+        return 0.0
+    ctx_toks = set()
+    for ctx in contexts:
+        ctx_toks.update(_normalize_tokens(ctx))
+    return len(ans_toks & ctx_toks) / len(ans_toks)
