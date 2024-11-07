@@ -23,3 +23,7 @@ def test_retrieval_metrics() -> None:
         recall_at_k(ret, rel, k=0)
 
 
+def test_generation_metrics() -> None:
+    assert exact_match("RRF merges ranks!", "rrf merges ranks") == 1.0
+    assert token_f1("hybrid search engine", "hybrid vector search") == pytest.approx(2 / 3)
+    assert context_grounding("RRF merges lists", ["RRF merges sparse and dense lists"]) == 1.0
