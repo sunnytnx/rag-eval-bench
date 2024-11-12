@@ -31,3 +31,17 @@ def load_eval_cases(path: str | Path) -> list[EvalCase]:
     return cases
 
 
+def save_eval_cases(cases: Sequence[EvalCase], path: str | Path) -> None:
+    lines = [
+        json.dumps(
+            {
+                "case_id": c.case_id,
+                "query": c.query,
+                "relevant_doc_ids": list(c.relevant_doc_ids),
+                "reference_answer": c.reference_answer,
+                "tags": list(c.tags),
+            }
+        )
+        for c in cases
+    ]
+    Path(path).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
