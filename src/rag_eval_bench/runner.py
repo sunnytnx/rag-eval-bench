@@ -63,3 +63,12 @@ class EvalRunner:
             p95_latency_ms=round(percentile([s.latency_ms for s in scores], 95.0), 2),
             case_scores=tuple(scores),
         )
+
+    def run_callback(
+        self,
+        cases: Sequence[EvalCase],
+        predict_fn: Callable[[EvalCase], EvalPrediction],
+        run_name: str = "eval",
+    ) -> EvalReport:
+        preds = [predict_fn(c) for c in cases]
+        return self.evaluate_predictions(cases, preds, run_name=run_name)
