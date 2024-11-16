@@ -37,3 +37,26 @@ def compare_baselines(
         deltas=deltas,
         regressions=tuple(regressions),
     )
+
+
+def render_markdown_report(report: EvalReport) -> str:
+    """Format an EvalReport as a clean Markdown summary table."""
+    lines = [
+        f"# Evaluation Report: {report.run_name}",
+        "",
+        f"- Cases evaluated: **{report.case_count}** (k={report.k})",
+        f"- p95 latency: **{report.p95_latency_ms} ms**",
+        "",
+        "| Metric | Score |",
+        "| --- | ---: |",
+        f"| Recall@{report.k} | {report.mean_recall_at_k:.4f} |",
+        f"| MRR | {report.mean_mrr:.4f} |",
+        f"| NDCG@{report.k} | {report.mean_ndcg_at_k:.4f} |",
+        f"| Token F1 | {report.mean_token_f1:.4f} |",
+        f"| Grounding | {report.mean_grounding:.4f} |",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def save_report_json(report: EvalReport, path: str | Path) -> None:
+    Path(path).write_text(json.dumps(report.summary_dict(), indent=2), encoding="utf-8")
