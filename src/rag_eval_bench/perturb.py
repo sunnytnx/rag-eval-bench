@@ -12,3 +12,6 @@ def drop_stopwords_query(query: str) -> str:
     return " ".join(words) or query
 
 
+def lowercase_no_punct(query: str) -> str:
+    """Normalize casing and strip trailing punctuation."""
+    return re.sub(r"[^a-z0-9\s]", "", query.lower()).strip()
