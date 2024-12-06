@@ -1,0 +1,2 @@
+{"case_id": "s1", "query": "What is RRF?", "relevant_doc_ids": ["d1"], "reference_answer": "Reciprocal rank fusion", "tags": ["rag"]}
+{"case_id": "s2", "query": "What is MMR?", "relevant_doc_ids": ["d2"], "reference_answer": "Maximal marginal relevance", "tags": ["rag"]}
