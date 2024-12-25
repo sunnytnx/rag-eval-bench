@@ -24,3 +24,16 @@ def test_cli_eval_json(tmp_path: Path, capsys) -> None:
     assert out["mean_recall_at_k"] == 1.0
 
 
+def test_cli_markdown_and_quickstart(tmp_path: Path, capsys) -> None:
+    cases_path = tmp_path / "cases.jsonl"
+    preds_path = tmp_path / "preds.json"
+    save_eval_cases([EvalCase("c1", "Q?", ("d1",), "Yes")], cases_path)
+    preds_path.write_text(
+        json.dumps([{"case_id": "c1", "retrieved_doc_ids": ["d1"], "generated_answer": "Yes"}])
+    )
+    assert main(["--cases", str(cases_path), "--predictions", str(preds_path), "--format", "markdown"]) == 0
+    assert "| Recall@3 |" in capsys.readouterr().out
+
+    proc = subprocess.run([sys.executable, "examples/quickstart.py"], text=True, capture_output=True)
+    assert proc.returncode == 0
+    assert "Regression check passed: True" in proc.stdout
